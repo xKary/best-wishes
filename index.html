@@ -9,10 +9,31 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: #fff; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; padding: 20px; }
   .card {
-    position: relative; width: min(90vw, 360px, 42vh); aspect-ratio: 9 / 16;
+    position: relative; width: 100%; aspect-ratio: 9 / 16;
     perspective: 1400px; border: 0; background: none; cursor: pointer;
   }
-  #player { border: 0; border-radius: 12px; max-width: 100%; }
+  .wrap { position: relative; width: min(90vw, 360px, 50vh); }
+  .star {
+    position: absolute; left: 3%; top: 64%; width: 27%; height: 20%;
+    border: 0; background: none; cursor: pointer; visibility: hidden;
+  }
+  .tree {
+    position: absolute; right: 3%; top: 64%; width: 29%; height: 22%;
+    border: 0; background: none; cursor: pointer; visibility: hidden;
+  }
+  .card.open ~ .star, .card.open ~ .tree { visibility: visible; transition: visibility 0s 1s; }
+  .overlay {
+    position: fixed; inset: 0; display: grid; place-items: center;
+    background: rgba(0, 0, 0, .55); z-index: 10; cursor: pointer;
+  }
+  .overlay[hidden] { display: none; }
+  .polaroid {
+    background: #fff; padding: 10px 10px 39px; width: min(56vw, 224px);
+    transform: rotate(-3deg); box-shadow: 0 12px 32px rgba(0, 0, 0, .4);
+  }
+  .polaroid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #eee; }
+  .cake { display: block; width: min(85vw, 360px); max-height: 80vh; object-fit: contain; }
+  .cake[hidden], .polaroid[hidden] { display: none; }
   .inside, .cover {
     position: absolute; inset: 0; border-radius: 12px;
     box-shadow: 0 8px 28px rgba(54, 6, 4, .3);
@@ -36,6 +57,7 @@
 </style>
 </head>
 <body>
+  <div class="wrap">
   <button class="card" aria-label="Open the card" aria-expanded="false">
     <span class="inside">
       <h1>Happy New Year</h1>
@@ -44,13 +66,28 @@
     </span>
     <span class="cover"></span>
   </button>
-  <iframe id="player" width="300" height="200" title="Music" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/ItlRNtYGrBQ?enablejsapi=1&playsinline=1"></iframe>
+  <button class="star" aria-label="Show the photo"></button>
+  <button class="tree" aria-label="Show the cake"></button>
+  </div>
+  <div class="overlay" hidden>
+    <div class="polaroid"><img src="photo.jpeg" alt="Photo"></div>
+    <img class="cake" src="cake.png" alt="Happy New Year cake" hidden>
+  </div>
   <script>
-    const player = document.getElementById('player');
+    const overlay = document.querySelector('.overlay');
+    const polaroid = overlay.querySelector('.polaroid');
+    const cake = overlay.querySelector('.cake');
+    const show = (item) => {
+      polaroid.hidden = item !== polaroid;
+      cake.hidden = item !== cake;
+      overlay.hidden = false;
+    };
+    document.querySelector('.star').addEventListener('click', () => show(polaroid));
+    document.querySelector('.tree').addEventListener('click', () => show(cake));
+    overlay.addEventListener('click', () => { overlay.hidden = true; });
     const card = document.querySelector('.card');
     card.addEventListener('click', () => {
       const open = card.classList.toggle('open');
-      player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: open ? 'playVideo' : 'pauseVideo', args: [] }), '*');
       card.setAttribute('aria-expanded', open);
       card.setAttribute('aria-label', open
         ? 'Happy New Year. Sending you my best wishes for the new year. I hope you find what you’re looking for and that you’re truly happy. Kari. Close the card'
