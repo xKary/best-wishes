@@ -7,11 +7,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #fff; min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+  body { background: #fff; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; padding: 20px; }
   .card {
-    position: relative; width: min(90vw, 360px, 50vh); aspect-ratio: 9 / 16;
+    position: relative; width: min(90vw, 360px, 42vh); aspect-ratio: 9 / 16;
     perspective: 1400px; border: 0; background: none; cursor: pointer;
   }
+  #player { border: 0; border-radius: 12px; max-width: 100%; }
   .inside, .cover {
     position: absolute; inset: 0; border-radius: 12px;
     box-shadow: 0 8px 28px rgba(54, 6, 4, .3);
@@ -22,7 +23,7 @@
   }
   .inside > * { position: absolute; left: 14%; right: 14%; display: block; }
   .inside h1 { top: 30%; white-space: nowrap; font: 700 8.6cqw/1.2 "Dancing Script", cursive; }
-  .message { top: 43%; font-size: 5.4cqw; line-height: 1.4; }
+  .message { top: 43%; font-size: 4.8cqw; line-height: 1.4; }
   .sign { top: 62.5%; text-align: right; padding-right: 6%; font-size: 4.6cqw; font-style: italic; }
   .cover {
     background: url("IMG_6115.jpeg") center / cover;
@@ -43,10 +44,13 @@
     </span>
     <span class="cover"></span>
   </button>
+  <iframe id="player" width="300" height="200" title="Music" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/ItlRNtYGrBQ?enablejsapi=1&playsinline=1"></iframe>
   <script>
+    const player = document.getElementById('player');
     const card = document.querySelector('.card');
     card.addEventListener('click', () => {
       const open = card.classList.toggle('open');
+      player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: open ? 'playVideo' : 'pauseVideo', args: [] }), '*');
       card.setAttribute('aria-expanded', open);
       card.setAttribute('aria-label', open
         ? 'Happy New Year. Sending you my best wishes for the new year. I hope you find what you’re looking for and that you’re truly happy. Kari. Close the card'
